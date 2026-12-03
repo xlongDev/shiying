@@ -26,12 +26,13 @@ The parser uses a **two-phase** flow: return base info fast, then load Live Phot
 - **Image posts** — batch original-image download (JSZip) and background-music fetching.
 - **Live Photos** — single-image and mixed image+Live galleries; extract motion clips; client-side `ffmpeg.wasm` composition and server-side `ffmpeg` Live Photo composition.
 - **UX** — history, dark mode, glassmorphism UI, framer-motion animations, and accessibility (reduced-motion) support.
+- **PWA** — installable to the desktop / home screen and launched fullscreen in its own window; the UI still opens offline (parsing requires network and API responses are never cached).
 
 ## 🧱 Tech Stack
 
 | Layer | Tech |
 | --- | --- |
-| Framework | Next.js 16 (App Router) + React 19 + TypeScript 6 (strict) |
+| Framework | Next.js 16 (App Router) + React 19 + TypeScript 7 (strict) |
 | Styling | Tailwind CSS v4 (CSS-first config), glassmorphism |
 | Motion / Icons / Toasts | framer-motion · lucide-react · sonner |
 | State | zustand + React hooks; `@radix-ui/*` a11y primitives |
@@ -44,7 +45,7 @@ The parser uses a **two-phase** flow: return base info fast, then load Live Phot
 
 ### Prerequisites
 
-- Node.js ≥ 20 (22 recommended)
+- Node.js ≥ 22.17.0 (enforced by the `engines` field in `package.json`)
 - pnpm **11.9.0** (pinned via the `packageManager` field)
 - **System Chrome (core dependency)**: not only for Live Photo parsing — when the SSR path is blocked by WAF / geo-blocking (e.g. overseas IP), `/api/parse` also falls back to "real Chrome + iesdouyin mobile SSR" to fetch full data. Auto-detected by `chrome-finder`, or set `CHROME_PATH`.
 - `ffmpeg` (for server-side Live Photo composition; provided via PATH in deployment, or placed at `bin/ffmpeg`)
@@ -107,8 +108,10 @@ src/
 │   │   ├── proxy/  proxy-media/  stream/
 │   │   └── route.ts
 │   ├── layout.tsx
+│   ├── manifest.ts           # PWA web app manifest
 │   └── page.tsx
 ├── components/
+│   ├── pwa-register.tsx      # Service Worker registration (production only)
 │   ├── glass/                # glassmorphism player controls
 │   │   ├── speed-menu.tsx
 │   │   ├── glass-video-controls.tsx
@@ -138,6 +141,7 @@ src/
 - **Vercel**: import the repo for one-click deploy; no secrets required for base parsing. However, headless platforms like Vercel **do not provide Chrome**, so `/api/parse`'s browser fallback and Live Photo parsing degrade / fail — content blocked by WAF or overseas IPs may fail to parse. For full capability, self-host with Chrome installed.
 - **Self-hosted**: `pnpm build && pnpm start`. Ensure the runtime provides **Chrome** (main-parse fallback + Live parsing) and **ffmpeg** (server compose).
 - Media proxies ship with **SSRF protection** (`src/lib/ssrf.ts`) and **rate limiting** (`src/lib/rate-limit.ts`).
+- **PWA install**: requires HTTPS (provided by Cloudflare Tunnel etc.). In Chrome / Edge, use the install icon in the address bar or "Install app" in the menu; on iOS Safari, "Add to Home Screen" launches fullscreen without the address bar. The Service Worker caches only static assets and the page shell — `/api/*` always goes to the network.
 
 ## ⚙️ Environment Variables
 

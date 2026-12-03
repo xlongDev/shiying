@@ -5,6 +5,7 @@ import "./globals.css";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SoundManager } from "@/components/sound-manager";
+import { PwaRegister } from "@/components/pwa-register";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,10 +27,17 @@ export const metadata: Metadata = {
     "极简、极速、无水印。支持抖音视频、图集高清无水印下载，液态玻璃界面，暗夜模式，丰富音效反馈。",
   keywords: ["抖音无水印下载", "无水印", "视频下载", "图集下载", "douyin downloader"],
   authors: [{ name: "xlongDev" }],
+  applicationName: "拾影",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "拾影",
+    statusBarStyle: "black-translucent",
+  },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml", sizes: "any" }],
-    shortcut: "/favicon.svg",
-    apple: "/logo.svg",
+    shortcut: "/icon-192.png",
+    apple: "/apple-touch-icon.png",
   },
   openGraph: {
     title: "拾影 · 抖音无水印下载",
@@ -58,6 +66,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
+        <PwaRegister />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
