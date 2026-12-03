@@ -1,10 +1,17 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+// 真实 findChromeExecutable 会 spawnSync 每个候选的 `--version`，CI 上可能
+// 因某个候选阻塞而超过单测 5s 超时；这里只验证路由接线，不探测宿主环境。
+vi.mock("@/lib/chrome-finder", () => ({
+  findChromeExecutable: vi.fn().mockResolvedValue(null),
+}));
+
 import { GET } from "./route";
 
 /**
  * GET /api/health 集成测试。
  *
- * 该路由仅做能力探测（findChromeExecutable 为纯 fs 探测 + config 读取），
+ * 该路由仅做能力探测（Chrome 探测已 mock + config 读取），
  * 不发起任何网络请求，因此可在 CI 无头环境下稳定断言其接线与返回形状。
  */
 describe("GET /api/health", () => {
